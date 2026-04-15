@@ -6,7 +6,8 @@ All notable changes to curlmgr will be documented in this file.
 
 - Add GitHub Actions release packaging for macOS and Linux on amd64 and arm64.
 - Add `install.sh` for checksum-verified binary installation from GitHub Releases.
-- Expand README with installation, release, manifest, safety, and troubleshooting documentation.
+- Add English default documentation with a Simplified Chinese README and language switch links.
+- Expand README with installation, manifest, safety, and troubleshooting documentation.
 
 ## v0.1.0
 

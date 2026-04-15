@@ -1,78 +1,71 @@
 # curlmgr
 
-curlmgr（Curl Manager）是一个轻量级 CLI 包管理器，用来把通过 URL、GitHub Release 或本地 manifest 下载的命令行工具纳入可管理流程。
+**English** | [简体中文](README.zh-CN.md)
 
-它解决的是这类问题：工具散落在各处、不知道来自哪里、无法可靠更新、卸载时不知道该删什么、`curl | bash` 风险不可控。
+curlmgr, short for Curl Manager, is a lightweight CLI package manager for command-line tools distributed through direct URLs, GitHub Releases, local manifests, or explicit install scripts.
 
-curlmgr 的目标不是替代 Homebrew、apt、dnf 或 pacman，而是给“直接下载来的 CLI 工具”补上包管理器该有的最小能力：
+It is designed for the messy middle ground between "download a binary by hand" and "use a full system package manager". curlmgr gives those downloaded CLI tools a predictable install layout, local metadata, updates, uninstall support, source visibility, checksum verification, and a safer alternative to untracked `curl | bash` workflows.
 
-- 统一安装目录
-- 统一 `bin` 软链接
-- 本地状态记录
-- 更新与卸载
-- 来源可追踪
-- checksum 校验
-- 默认不执行远端脚本
-- 显式受限的脚本安装模式
+curlmgr is not intended to replace Homebrew, apt, dnf, pacman, or other system package managers. It focuses on user-space management for standalone CLI tools.
 
-详细产品规划见 [prd.md](prd.md)。
+## Status
 
-## 当前状态
+Current version: `V0.1`, MVP stage.
 
-当前版本：`V0.1`，MVP 阶段。
+Implemented commands:
 
-已实现命令：
-
-| 命令 | 说明 |
+| Command | Description |
 |---|---|
-| `cm install <name|owner/repo|url>` | 安装本地 manifest、GitHub Release 或 URL 工具 |
-| `cm list` | 列出已安装包 |
-| `cm info <name>` | 查看包详情 |
-| `cm update <name>` | 更新指定包 |
-| `cm uninstall <name> [--purge]` | 卸载指定包 |
+| `cm install <name|owner/repo|url>` | Install from a local manifest, GitHub Release, or URL |
+| `cm list` | List installed packages |
+| `cm info <name>` | Show package details |
+| `cm update <name>` | Update one package |
+| `cm uninstall <name> [--purge]` | Uninstall one package |
 
-当前重点是跑通主链路，不包含 registry 搜索、多版本切换、rollback、export/import 等 V0.2/V0.3 功能。
+The current scope is the core install/update/uninstall loop. Registry search, multi-version switching, rollback, and export/import are planned for later versions.
 
-## 适用场景
+## When To Use It
 
-curlmgr 适合管理这类工具：
+curlmgr works well for:
 
-- GitHub Release 发布的单文件 CLI
-- GitHub Release 发布的 `.tar.gz`、`.tgz`、`.zip` 归档
-- 内部系统通过 URL 分发的 CLI 二进制
-- 需要保存在用户目录、不希望使用 root 权限安装的工具
-- 需要用 manifest 固定来源、版本、checksum 和二进制路径的工具
+- Single-file CLI tools published through GitHub Releases.
+- `.tar.gz`, `.tgz`, and `.zip` CLI archives.
+- Internal tools distributed through direct download URLs.
+- User-space installs that should not require root permissions.
+- Tools that need a manifest to pin source, version, checksum, and binary path.
 
-不适合管理：
+curlmgr is not a good fit for:
 
-- 需要系统依赖解析的软件包
-- 需要复杂编译流程的软件
-- GUI 应用
-- 系统服务
-- 需要真正沙箱隔离的安装脚本
+- Packages that need system dependency resolution.
+- Complex source builds.
+- GUI applications.
+- System services.
+- Install scripts that require real sandboxing or privileged system changes.
 
-## 环境要求
+## Requirements
 
-- Go 1.22+
-- macOS 或 Linux
-- `~/.curlmgr/bin` 建议加入 `PATH`
+- Go 1.22+ for building from source.
+- macOS or Linux.
+- `~/.curlmgr/bin` should be added to `PATH` for installed tools.
 
-支持平台识别：
+Supported platform detection:
 
-| 系统 | 架构 |
+| OS | Architecture |
 |---|---|
-| `darwin` | `amd64`、`arm64` |
-| `linux` | `amd64`、`arm64` |
+| `darwin` | `amd64`, `arm64` |
+| `linux` | `amd64`, `arm64` |
 
-## 安装 curlmgr
+## Install curlmgr
 
-推荐从 GitHub Releases 下载预编译包。发布包命名格式：
+The recommended installation path is a prebuilt archive from GitHub Releases.
+
+Release assets use this naming format:
 
 ```text
 curlmgr_<version>_<os>_<arch>.tar.gz
 ```
 
-例如：
+Examples:
 
 ```text
 curlmgr_0.1.0_darwin_arm64.tar.gz
@@ -82,46 +75,47 @@ curlmgr_0.1.0_linux_amd64.tar.gz
 checksums.txt
 ```
 
-每个压缩包内包含：
+Each archive contains:
 
 ```text
 cm
 README.md
+README.zh-CN.md
 LICENSE
 ```
 
-### 使用安装脚本
+### Install Script
 
-更推荐先下载脚本再执行，方便你先审阅内容：
+For better visibility, download the script first and review it before running:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/tianchangNorth/curlmgr/main/install.sh
 sh install.sh
 ```
 
-默认会安装 latest release 到：
+By default, the script installs the latest release to:
 
 ```text
 ~/.local/bin/cm
 ```
 
-指定版本：
+Install a specific version:
 
 ```bash
 CURLMGR_VERSION=v0.1.0 sh install.sh
 ```
 
-指定安装目录：
+Install to a custom directory:
 
 ```bash
 CURLMGR_INSTALL_DIR="$HOME/bin" sh install.sh
 ```
 
-安装脚本会下载对应平台的 release 包和 `checksums.txt`，校验 sha256 后再安装 `cm`。
+The script downloads the matching release archive and `checksums.txt`, verifies sha256, and installs `cm`.
 
-### 手动安装
+### Manual Install
 
-以 macOS arm64 为例：
+Example for macOS arm64:
 
 ```bash
 version="0.1.0"
@@ -135,19 +129,19 @@ tar -xzf "${asset}"
 install -m 0755 "curlmgr_${version}_darwin_arm64/cm" "$HOME/.local/bin/cm"
 ```
 
-Linux 用户可把 `darwin_arm64` 替换为 `linux_amd64` 或 `linux_arm64`，并使用 `sha256sum` 校验。
+Linux users can replace `darwin_arm64` with `linux_amd64` or `linux_arm64` and use `sha256sum` for verification.
 
-### 使用 go install
+### go install
 
-如果你已经有 Go 环境，也可以从源码安装：
+If you already have Go installed:
 
 ```bash
 go install github.com/tianchangNorth/curlmgr/cmd/cm@latest
 ```
 
-这种方式适合开发者；普通用户更推荐使用 GitHub Releases 的预编译包。
+This is convenient for developers. Most users should prefer prebuilt release archives.
 
-## 构建
+## Build From Source
 
 ```bash
 go mod tidy
@@ -155,82 +149,82 @@ go test ./...
 go build -o cm ./cmd/cm
 ```
 
-如果你的 Go cache 因沙箱或权限受限无法写入，可以临时指定 cache：
+If your default Go cache is restricted, use a temporary cache:
 
 ```bash
 GOCACHE=/tmp/curlmgr-gocache go test ./...
 GOCACHE=/tmp/curlmgr-gocache go build -o cm ./cmd/cm
 ```
 
-## PATH 配置
+## PATH Setup
 
-curlmgr 会把可执行入口链接到：
+curlmgr links installed tools into:
 
 ```text
 ~/.curlmgr/bin/
 ```
 
-建议把它加入 shell 配置。
+Add it to your shell path.
 
-zsh：
+zsh:
 
 ```bash
 echo 'export PATH="$HOME/.curlmgr/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
 ```
 
-bash：
+bash:
 
 ```bash
 echo 'export PATH="$HOME/.curlmgr/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
 ```
 
-## 快速开始
+## Quick Start
 
-查看帮助：
+Show help:
 
 ```bash
 ./cm --help
 ```
 
-通过 GitHub Release 安装：
+Install from a GitHub Release:
 
 ```bash
 ./cm install jqlang/jq
 ```
 
-查看已安装列表：
+List installed packages:
 
 ```bash
 ./cm list
 ```
 
-查看包详情：
+Show package details:
 
 ```bash
 ./cm info jq
 ```
 
-更新：
+Update a package:
 
 ```bash
 ./cm update jq
 ```
 
-卸载：
+Uninstall a package:
 
 ```bash
 ./cm uninstall jq
 ```
 
-连缓存和本地 manifest 一起清理：
+Remove package cache and local manifest too:
 
 ```bash
 ./cm uninstall jq --purge
 ```
 
-## 命令说明
+## Commands
 
 ### install
 
@@ -238,43 +232,43 @@ source ~/.bashrc
 cm install <name|owner/repo|url> [flags]
 ```
 
-输入解析规则：
+Input resolution:
 
-| 输入形式 | 示例 | 解析方式 |
+| Input | Example | Resolution |
 |---|---|---|
-| `<name>` | `jq` | 读取 `~/.curlmgr/manifests/jq.yaml` |
-| `<owner/repo>` | `jqlang/jq` | 查询 GitHub latest release |
-| `<url>` | `https://example.com/tool.tar.gz` | 直接下载 |
+| `<name>` | `jq` | Reads `~/.curlmgr/manifests/jq.yaml` |
+| `<owner/repo>` | `jqlang/jq` | Queries GitHub latest release |
+| `<url>` | `https://example.com/tool.tar.gz` | Downloads directly |
 
-常用参数：
+Common flags:
 
-| 参数 | 说明 |
+| Flag | Description |
 |---|---|
-| `--checksum <sha256>` | 指定下载文件的 sha256 |
-| `--run-script` | 显式执行远端脚本安装模式 |
-| `--allow-domain <domain>` | 脚本模式允许的来源域名，可多次传入 |
-| `--script-shell <shell>` | 脚本执行 shell，默认 `bash` |
-| `--yes` | 跳过脚本执行前的交互确认 |
+| `--checksum <sha256>` | Expected sha256 of the downloaded file |
+| `--run-script` | Explicitly run a downloaded install script |
+| `--allow-domain <domain>` | Allowed script source domain, repeatable |
+| `--script-shell <shell>` | Shell used for script mode, default `bash` |
+| `--yes` | Skip interactive confirmation before script execution |
 
-直链二进制安装：
+Install a direct binary:
 
 ```bash
 cm install https://example.com/mytool
 ```
 
-直链归档安装：
+Install an archive:
 
 ```bash
 cm install https://example.com/mytool-darwin-arm64.tar.gz
 ```
 
-带 checksum：
+Install with checksum:
 
 ```bash
 cm install https://example.com/mytool --checksum 0123456789abcdef...
 ```
 
-重复安装相同版本时，如果版本目录和 bin 链接都仍然有效，curlmgr 会跳过重复安装并提示：
+If the same version is already installed and both the version directory and bin link are valid, curlmgr skips the reinstall:
 
 ```text
 Already installed <name>@<version>
@@ -286,23 +280,23 @@ Already installed <name>@<version>
 cm list
 ```
 
-输出字段：
+Output columns:
 
-| 字段 | 说明 |
+| Column | Description |
 |---|---|
-| `NAME` | 包名 |
-| `VERSION` | 当前版本 |
-| `SOURCE` | 来源 repo、URL 或 source type |
-| `STATUS` | 安装状态 |
+| `NAME` | Package name |
+| `VERSION` | Current version |
+| `SOURCE` | Source repo, URL, or source type |
+| `STATUS` | Install status |
 
-常见状态：
+Common statuses:
 
-| 状态 | 说明 |
+| Status | Description |
 |---|---|
-| `installed` | 版本目录和 bin 链接存在 |
-| `broken` | 版本目录存在，但 bin 链接缺失或不可用 |
-| `missing` | 当前版本目录缺失 |
-| `installed(managed-script)` | 通过受管脚本模式安装 |
+| `installed` | Version directory and bin link exist |
+| `broken` | Version directory exists but bin link is missing or invalid |
+| `missing` | Current version directory is missing |
+| `installed(managed-script)` | Installed through managed script mode |
 
 ### info
 
@@ -310,18 +304,18 @@ cm list
 cm info <name>
 ```
 
-输出内容包括：
+The command prints:
 
-- 包名
-- 当前版本
-- 已安装版本列表
-- 安装路径
-- bin 路径
-- 来源
-- 安装时间
-- 安装类型
-- 脚本安装元数据
-- 追踪 artifact 数量
+- Name
+- Current version
+- Installed versions
+- Install path
+- Bin path
+- Source
+- Installed time
+- Install kind
+- Script metadata when available
+- Tracked artifact count
 
 ### update
 
@@ -329,13 +323,13 @@ cm info <name>
 cm update <name>
 ```
 
-更新逻辑：
+Update behavior:
 
-- GitHub Release 来源会查询 latest release，并和当前版本比较。
-- URL 来源会重新下载安装，版本使用时间戳。
-- 脚本来源会复用保存的脚本 URL、checksum、allow-domain 和 shell。
+- GitHub Release sources query the latest release and compare versions.
+- URL sources are downloaded again and use a timestamp version.
+- Script sources reuse the saved script URL, checksum, allow-list, and shell.
 
-当前 `V0.1` 只支持单包更新，不支持 `update --all`。
+Only single-package updates are supported in `V0.1`.
 
 ### uninstall
 
@@ -344,40 +338,40 @@ cm uninstall <name>
 cm uninstall <name> --purge
 ```
 
-默认卸载会删除：
+Default uninstall removes:
 
 - `~/.curlmgr/apps/<name>/`
 - `~/.curlmgr/bin/<name>`
-- 本地状态记录
+- Local state entry
 
-`--purge` 额外删除：
+`--purge` also removes:
 
 - `~/.curlmgr/cache/<name>/`
 - `~/.curlmgr/manifests/<name>.yaml`
 
-脚本模式安装的包会根据记录清理 `created` artifact。对于 `modified` artifact，curlmgr 不会删除原文件，避免误删用户已有内容。
+For packages installed through script mode, curlmgr cleans up recorded `created` artifacts. It does not delete `modified` artifacts, which avoids removing files that existed before the script ran.
 
 ## Manifest
 
-本地 manifest 存放在：
+Local manifests live in:
 
 ```text
 ~/.curlmgr/manifests/<name>.yaml
 ```
 
-通过 manifest 安装：
+Installing by name:
 
 ```bash
 cm install jq
 ```
 
-会读取：
+reads:
 
 ```text
 ~/.curlmgr/manifests/jq.yaml
 ```
 
-### URL manifest 示例
+### URL Manifest
 
 ```yaml
 name: mytool
@@ -394,7 +388,7 @@ checksum:
   sha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 ```
 
-### GitHub Release manifest 示例
+### GitHub Release Manifest
 
 ```yaml
 name: fd
@@ -414,56 +408,56 @@ checksum:
   sha256: "<optional>"
 ```
 
-### 字段说明
+### Manifest Fields
 
-| 字段 | 必填 | 说明 |
+| Field | Required | Description |
 |---|---|---|
-| `name` | 是 | 包名，也是默认 bin 链接名称 |
-| `version` | 否 | 安装版本；为空时使用时间戳 |
-| `source.type` | 是 | `url` 或 `github_release` |
-| `source.url` | URL source 必填 | 下载 URL |
-| `source.repo` | GitHub source 必填 | `owner/repo` |
-| `asset.pattern` | 否 | GitHub Release asset 过滤模式 |
-| `install.bin` | 否 | 期望的二进制文件名 |
-| `install.binary_path` | 否 | 归档内的二进制相对路径 |
-| `checksum.sha256` | 否 | 下载文件 sha256 |
+| `name` | Yes | Package name and default bin link name |
+| `version` | No | Install version, timestamp if empty |
+| `source.type` | Yes | `url` or `github_release` |
+| `source.url` | Required for URL | Download URL |
+| `source.repo` | Required for GitHub | `owner/repo` |
+| `asset.pattern` | No | GitHub Release asset filter |
+| `install.bin` | No | Expected binary file name |
+| `install.binary_path` | No | Relative binary path inside an archive |
+| `checksum.sha256` | No | sha256 of the downloaded file |
 
-`asset.pattern` 支持 glob，例如：
+`asset.pattern` supports glob syntax:
 
 ```yaml
 asset:
   pattern: "*linux-amd64*.tar.gz"
 ```
 
-如果不是 glob，也会按大小写不敏感的包含匹配处理。
+If the pattern is not a glob, curlmgr also supports case-insensitive substring matching.
 
-## 安装流程
+## Install Flow
 
-一次普通安装大致会执行：
+A normal install roughly follows these steps:
 
-1. 解析输入类型。
-2. 读取 manifest 或 GitHub Release 信息。
-3. 根据当前平台选择 asset。
-4. 下载到 `~/.curlmgr/cache/<name>/<version>/`。
-5. 如果提供 checksum，则校验 sha256。
-6. 如果是归档，则解压到 staging 目录。
-7. 根据 manifest 或启发式规则找到二进制。
-8. 写入 `~/.curlmgr/apps/<name>/<version>/`。
-9. 切换 `~/.curlmgr/apps/<name>/current`。
-10. 创建或更新 `~/.curlmgr/bin/<name>`。
-11. 写入 `packages.json` 和 `operations.json`。
+1. Parse the input.
+2. Read a manifest or GitHub Release metadata.
+3. Select an asset for the current platform.
+4. Download to `~/.curlmgr/cache/<name>/<version>/`.
+5. Verify sha256 when a checksum is configured.
+6. Extract the archive when needed.
+7. Select the binary from manifest data or heuristics.
+8. Write the version directory under `~/.curlmgr/apps/<name>/<version>/`.
+9. Switch `~/.curlmgr/apps/<name>/current`.
+10. Create or update `~/.curlmgr/bin/<name>`.
+11. Write `packages.json` and `operations.json`.
 
-安装提交阶段会尽量保持现有版本可用。重复安装同版本时，如果现有安装完整，会直接跳过。
+The commit phase attempts to keep the previously installed version usable. Reinstalling the same complete version is skipped.
 
-## 本地数据目录
+## Local Data Directory
 
-运行时根目录：
+Runtime root:
 
 ```text
 ~/.curlmgr/
 ```
 
-目录结构：
+Layout:
 
 ```text
 ~/.curlmgr/
@@ -485,35 +479,35 @@ asset:
   registry/
 ```
 
-目录说明：
+Directory meanings:
 
-| 目录 | 说明 |
+| Directory | Description |
 |---|---|
-| `apps/` | 已安装版本目录 |
-| `bin/` | 用户 PATH 入口软链接 |
-| `cache/` | 下载缓存 |
-| `logs/` | 预留日志目录 |
-| `state/` | 本地状态 JSON |
-| `manifests/` | 本地 manifest |
-| `registry/` | V0.2 registry 预留目录 |
+| `apps/` | Installed version directories |
+| `bin/` | User PATH symlinks |
+| `cache/` | Download cache |
+| `logs/` | Reserved log directory |
+| `state/` | Local JSON state |
+| `manifests/` | Local manifests |
+| `registry/` | Reserved for registry support |
 
-## 安全模型
+## Security Model
 
-curlmgr 的安全目标是降低“随手下载工具”的混乱和风险，不承诺提供系统级沙箱。
+curlmgr reduces the risk and disorder of ad-hoc CLI downloads, but it does not provide a system-level sandbox.
 
-### 默认行为
+### Default Behavior
 
-- 默认不执行远端脚本。
-- 不支持隐式 `curl | bash`。
-- checksum 可选，但强烈建议为 URL 和 manifest 安装配置 checksum。
-- 解压 `.zip`、`.tar.gz`、`.tgz` 时会阻止路径穿越。
-- 安装目录限制在 `~/.curlmgr` 下。
-- GitHub Release asset 会过滤常见 sidecar 文件，例如 `.sha256`、`.sig`、`.asc`。
-- 下载默认使用 10 分钟超时和 512MB 大小上限。
+- Remote scripts are not executed by default.
+- Implicit `curl | bash` is not supported.
+- checksum is optional, but strongly recommended for URL and manifest installs.
+- `.zip`, `.tar.gz`, and `.tgz` extraction blocks path traversal.
+- Managed installs are kept under `~/.curlmgr`.
+- GitHub Release asset selection filters common sidecar files such as `.sha256`, `.sig`, and `.asc`.
+- Downloads use a 10 minute timeout and a 512 MB default size limit.
 
-### 脚本模式
+### Script Mode
 
-脚本模式必须显式开启：
+Script mode must be explicitly enabled:
 
 ```bash
 cm install https://example.com/install.sh \
@@ -522,15 +516,9 @@ cm install https://example.com/install.sh \
   --allow-domain example.com
 ```
 
-未传 `--yes` 时，执行前会展示：
+Without `--yes`, curlmgr shows the source, shell, and sha256 before asking for confirmation.
 
-- 脚本来源
-- 使用的 shell
-- sha256
-
-然后要求确认。
-
-跳过确认：
+Skip confirmation:
 
 ```bash
 cm install https://example.com/install.sh \
@@ -540,90 +528,90 @@ cm install https://example.com/install.sh \
   --yes
 ```
 
-脚本执行时会设置：
+Script execution environment:
 
-| 环境变量 | 含义 |
+| Variable | Meaning |
 |---|---|
-| `HOME` | staging 目录下的临时 home |
+| `HOME` | Temporary home under the staging directory |
 | `PATH` | `~/.curlmgr/bin:/usr/bin:/bin` |
-| `CURLMGR_ROOT` | curlmgr 根目录 |
-| `CURLMGR_APP_DIR` | 当前安装 staging 目录 |
-| `PREFIX` | 当前安装 staging 目录 |
+| `CURLMGR_ROOT` | curlmgr root |
+| `CURLMGR_APP_DIR` | Current staging directory |
+| `PREFIX` | Current staging directory |
 
-注意：
+Important notes:
 
-- 脚本模式不是容器、VM 或 seccomp 级沙箱。
-- 脚本仍然运行在当前用户权限下。
-- curlmgr 会记录 `~/.curlmgr` 范围内的新增和变更文件。
-- 卸载时只自动删除脚本创建的 artifact，不删除已存在后被修改的文件。
-- 建议只对可信来源使用脚本模式，并始终固定 checksum。
+- Script mode is not a container, VM, or seccomp sandbox.
+- Scripts still run as the current user.
+- curlmgr records created and modified files inside `~/.curlmgr`.
+- Uninstall only removes script-created artifacts.
+- Use script mode only for trusted sources and pin checksums.
 
-## 更新策略
+## Update Strategy
 
-GitHub Release 来源：
+GitHub Release source:
 
-- 查询 `https://api.github.com/repos/<owner>/<repo>/releases/latest`
-- 使用 `tag_name` 去掉前缀 `v` 作为版本
-- 如果版本相同，提示已经最新
-- 如果版本不同，复用安装流程
+- Queries `https://api.github.com/repos/<owner>/<repo>/releases/latest`.
+- Uses `tag_name` without a leading `v` as the version.
+- Reports already up to date when versions match.
+- Reuses the install flow when an update is available.
 
-URL 来源：
+URL source:
 
-- 重新下载 URL
-- 使用时间戳作为版本
-- 适合内部工具或固定 URL 分发场景
+- Downloads the URL again.
+- Uses a timestamp as the version.
+- Works best for internal tools or fixed URL distribution.
 
-脚本来源：
+Script source:
 
-- 复用首次安装保存的脚本 URL、checksum、allow-domain 和 shell
-- 以 `--yes` 模式执行更新
+- Reuses the saved script URL, checksum, allow-list, and shell.
+- Runs update in non-interactive mode.
 
-## 常见问题
+## Troubleshooting
 
-### `cm install jq` 提示找不到 manifest
+### `cm install jq` cannot find a manifest
 
-`jq` 这种纯名称输入会读取本地 manifest。请创建：
+Plain names are resolved through local manifests. Create:
 
 ```text
 ~/.curlmgr/manifests/jq.yaml
 ```
 
-或者直接使用 GitHub repo：
+or install directly from a GitHub repo:
 
 ```bash
 cm install jqlang/jq
 ```
 
-### GitHub asset 无法选择
+### GitHub asset cannot be selected
 
-可能原因：
+Possible causes:
 
-- release 有多个平台资产，但命名不包含当前 `os/arch`
-- asset 是 checksums 或签名文件
-- 需要使用 manifest 的 `asset.pattern` 精确指定
+- The release has multiple assets and names do not include the current `os/arch`.
+- The matched asset is a checksum or signature file.
+- The package needs an explicit manifest `asset.pattern`.
 
-建议写 manifest：
+Example:
 
 ```yaml
 asset:
   pattern: "*darwin-arm64*.tar.gz"
 ```
 
-### 安装后命令找不到
+### Installed command is not found
 
-确认 `~/.curlmgr/bin` 是否在 `PATH`：
+Check whether `~/.curlmgr/bin` is in `PATH`:
 
 ```bash
 echo "$PATH"
 ```
 
-确认链接是否存在：
+Check links:
 
 ```bash
 ls -l ~/.curlmgr/bin
 ```
 
-查看包状态：
+Inspect package state:
 
 ```bash
 cm list
@@ -632,26 +620,24 @@ cm info <name>
 
 ### checksum mismatch
 
-表示下载文件的实际 sha256 和指定值不同。请确认：
+curlmgr verifies the downloaded file itself. Make sure:
 
-- checksum 是否复制完整
-- 下载 URL 是否指向同一个文件
-- release asset 是否发生变化
-- 是否误把归档内文件 checksum 用到了归档本身
+- The checksum is complete.
+- The URL still points to the same file.
+- The GitHub Release asset did not change.
+- You are not using a checksum for a file inside an archive.
 
-curlmgr 校验的是下载文件本身。
+### Script mode is rejected
 
-### 脚本模式被拒绝
+Script mode requires:
 
-脚本模式必须满足：
+- URL input.
+- `--run-script`.
+- `--checksum`.
+- At least one `--allow-domain`.
+- URL host must match the allowed domain or one of its subdomains.
 
-- 输入必须是 URL
-- 必须传 `--run-script`
-- 必须传 `--checksum`
-- 必须至少传一个 `--allow-domain`
-- URL host 必须匹配 allow-domain 或其子域名
-
-示例：
+Example:
 
 ```bash
 cm install https://downloads.example.com/install.sh \
@@ -660,9 +646,9 @@ cm install https://downloads.example.com/install.sh \
   --allow-domain example.com
 ```
 
-## 开发
+## Development
 
-常用命令：
+Common commands:
 
 ```bash
 go test ./...
@@ -670,7 +656,7 @@ go vet ./...
 go build -o cm ./cmd/cm
 ```
 
-带临时 Go cache：
+Temporary Go cache:
 
 ```bash
 GOCACHE=/tmp/curlmgr-gocache go test ./...
@@ -678,63 +664,48 @@ GOCACHE=/tmp/curlmgr-gocache go vet ./...
 GOCACHE=/tmp/curlmgr-gocache go build -o /tmp/curlmgr-cm ./cmd/cm
 ```
 
-查看测试覆盖率：
+Coverage:
 
 ```bash
 GOCACHE=/tmp/curlmgr-gocache go test -cover ./...
 ```
 
-发布新版本：
+Module layout:
 
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-推送 `v*` tag 后，GitHub Actions 会自动构建以下 release assets：
-
-- `curlmgr_<version>_darwin_amd64.tar.gz`
-- `curlmgr_<version>_darwin_arm64.tar.gz`
-- `curlmgr_<version>_linux_amd64.tar.gz`
-- `curlmgr_<version>_linux_arm64.tar.gz`
-- `checksums.txt`
-
-当前模块拆分：
-
-| 模块 | 说明 |
+| Module | Description |
 |---|---|
-| `cmd/cm` | CLI 入口 |
-| `internal/cli` | Cobra 命令、输出、退出码 |
-| `internal/core` | install/list/info/update/uninstall 编排 |
-| `internal/source` | 输入解析和 manifest 加载 |
-| `internal/download` | GitHub Release 查询和文件下载 |
-| `internal/archive` | zip、tar.gz 解包和二进制查找 |
-| `internal/fsx` | 路径、目录、软链接工具 |
-| `internal/security` | checksum 校验 |
-| `internal/state` | JSON 状态读写 |
-| `internal/logging` | 操作记录 |
-| `internal/model` | 状态模型 |
-| `internal/platform` | 平台识别 |
+| `cmd/cm` | CLI entry point |
+| `internal/cli` | Cobra commands, output, and exit codes |
+| `internal/core` | install/list/info/update/uninstall orchestration |
+| `internal/source` | Input parsing and manifest loading |
+| `internal/download` | GitHub Release lookup and downloads |
+| `internal/archive` | zip, tar.gz extraction and binary lookup |
+| `internal/fsx` | Paths, directories, and symlinks |
+| `internal/security` | checksum verification |
+| `internal/state` | JSON state storage |
+| `internal/logging` | Operation records |
+| `internal/model` | State models |
+| `internal/platform` | Platform detection |
 
-## 路线图
+## Roadmap
 
-V0.2 计划：
+V0.2:
 
-- manifest registry
+- Manifest registry
 - `search`
 - `doctor`
-- checksum 强制策略
+- Configurable checksum policy
 - `update --all`
 - `--dry-run`
 
-V0.3 计划：
+V0.3:
 
-- 多版本管理
+- Multi-version management
 - `use`
 - `rollback`
 - `export` / `import`
-- 下载断点续传
+- Resumable downloads
 
-## 许可
+## License
 
-本项目使用 MIT License，详见 [LICENSE](LICENSE)。
+curlmgr is licensed under the MIT License. See [LICENSE](LICENSE).

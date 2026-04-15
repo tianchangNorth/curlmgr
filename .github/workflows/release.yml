@@ -52,7 +52,7 @@ jobs:
             mkdir -p "${package_dir}"
             GOOS="${goos}" GOARCH="${goarch}" CGO_ENABLED=0 \
               go build -trimpath -ldflags="-s -w" -o "${package_dir}/cm" ./cmd/cm
-            cp README.md LICENSE "${package_dir}/"
+            cp README.md README.zh-CN.md LICENSE "${package_dir}/"
 
             tar -C dist -czf "dist/${package}.tar.gz" "${package}"
             rm -rf "${package_dir}"
