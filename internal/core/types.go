@@ -1,8 +1,12 @@
 package core
 
 type InstallRequest struct {
-	Target   string
-	Checksum string
+	Target       string
+	Checksum     string
+	RunScript    bool
+	Yes          bool
+	AllowDomains []string
+	ScriptShell  string
 }
 
 type InstallResult struct {
@@ -28,4 +32,8 @@ type Info struct {
 	BinaryPath        string
 	Source            string
 	InstalledAt       string
+	InstallKind       string
+	Managed           bool
+	ArtifactsCount    int
+	ScriptSource      string
 }

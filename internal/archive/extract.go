@@ -33,6 +33,10 @@ func Extract(srcPath, destDir string) error {
 
 func FindBinary(root, preferred string) (string, error) {
 	preferred = strings.TrimSpace(preferred)
+	preferredPath := ""
+	if preferred != "" {
+		preferredPath = filepath.Clean(preferred)
+	}
 	var candidates []string
 	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
@@ -45,6 +49,16 @@ func FindBinary(root, preferred string) (string, error) {
 		lower := strings.ToLower(name)
 		if strings.HasSuffix(lower, ".txt") || strings.HasSuffix(lower, ".md") || strings.HasSuffix(lower, ".json") || strings.HasSuffix(lower, ".yaml") || strings.HasSuffix(lower, ".yml") {
 			return nil
+		}
+		if preferredPath != "" {
+			rel, relErr := filepath.Rel(root, path)
+			if relErr != nil {
+				return relErr
+			}
+			if filepath.Clean(rel) == preferredPath || name == preferred {
+				candidates = []string{path}
+				return io.EOF
+			}
 		}
 		if preferred != "" && name == preferred {
 			candidates = []string{path}

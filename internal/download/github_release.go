@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path"
 	"strings"
 )
 
@@ -46,9 +47,30 @@ func LatestRelease(repo string) (Release, error) {
 	return r, nil
 }
 
-func SelectAsset(assets []ReleaseAsset, osName, arch string) (ReleaseAsset, error) {
+func SelectAsset(assets []ReleaseAsset, osName, arch string, patterns ...string) (ReleaseAsset, error) {
 	if len(assets) == 0 {
 		return ReleaseAsset{}, fmt.Errorf("no assets in release")
+	}
+	pattern := ""
+	if len(patterns) > 0 {
+		pattern = strings.TrimSpace(patterns[0])
+	}
+	if pattern != "" {
+		filtered := make([]ReleaseAsset, 0, len(assets))
+		for _, a := range assets {
+			if assetMatchesPattern(a.Name, pattern) {
+				filtered = append(filtered, a)
+			}
+		}
+		if len(filtered) == 0 {
+			return ReleaseAsset{}, fmt.Errorf("no release asset matches pattern %q", pattern)
+		}
+		assets = filtered
+	}
+	if usable := filterInstallableAssets(assets); len(usable) > 0 {
+		assets = usable
+	} else {
+		return ReleaseAsset{}, fmt.Errorf("no installable release assets")
 	}
 	needle1 := strings.ToLower(osName + "_" + arch)
 	needle2 := strings.ToLower(osName + "-" + arch)
@@ -71,4 +93,45 @@ func SelectAsset(assets []ReleaseAsset, osName, arch string) (ReleaseAsset, erro
 		return assets[0], nil
 	}
 	return ReleaseAsset{}, fmt.Errorf("cannot select asset for %s/%s", osName, arch)
+}
+
+func assetMatchesPattern(name, pattern string) bool {
+	name = strings.TrimSpace(name)
+	pattern = strings.TrimSpace(pattern)
+	if name == "" || pattern == "" {
+		return false
+	}
+	if strings.ContainsAny(pattern, "*?[") {
+		if ok, err := path.Match(pattern, name); err == nil && ok {
+			return true
+		}
+	}
+	return strings.Contains(strings.ToLower(name), strings.ToLower(pattern))
+}
+
+func filterInstallableAssets(assets []ReleaseAsset) []ReleaseAsset {
+	out := make([]ReleaseAsset, 0, len(assets))
+	for _, a := range assets {
+		if !isLikelySidecarAsset(a.Name) {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+func isLikelySidecarAsset(name string) bool {
+	lower := strings.ToLower(name)
+	sidecarSuffixes := []string{".sha256", ".sha256sum", ".sha512", ".sha512sum", ".sig", ".asc", ".pem"}
+	for _, suffix := range sidecarSuffixes {
+		if strings.HasSuffix(lower, suffix) {
+			return true
+		}
+	}
+	sidecarNames := []string{"checksums.txt", "sha256sums", "sha256sums.txt", "sha512sums", "sha512sums.txt"}
+	for _, sidecar := range sidecarNames {
+		if lower == sidecar {
+			return true
+		}
+	}
+	return false
 }

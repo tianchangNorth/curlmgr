@@ -26,6 +26,14 @@ func newInfoCmd(svc core.Service) *cobra.Command {
 			fmt.Printf("Binary Path: %s\n", v.BinaryPath)
 			fmt.Printf("Source: %s\n", v.Source)
 			fmt.Printf("Installed At: %s\n", v.InstalledAt)
+			if v.InstallKind != "" {
+				fmt.Printf("Install Kind: %s\n", v.InstallKind)
+				fmt.Printf("Managed: %t\n", v.Managed)
+				fmt.Printf("Tracked Artifacts: %d\n", v.ArtifactsCount)
+			}
+			if v.ScriptSource != "" {
+				fmt.Printf("Script Source: %s\n", v.ScriptSource)
+			}
 			return nil
 		},
 	}
