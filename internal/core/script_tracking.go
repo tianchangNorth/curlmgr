@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"curlmgr/internal/fsx"
-	"curlmgr/internal/model"
+	"github.com/tianchangNorth/curlmgr/internal/fsx"
+	"github.com/tianchangNorth/curlmgr/internal/model"
 )
 
 type trackedFileMeta struct {

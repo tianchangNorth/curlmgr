@@ -15,11 +15,11 @@ type TrackedArtifact struct {
 }
 
 type ScriptMeta struct {
-	SourceURL     string    `json:"source_url"`
-	Shell         string    `json:"shell"`
-	Checksum      string    `json:"checksum"`
-	AllowedDomains []string `json:"allowed_domains,omitempty"`
-	ExecutedAt    time.Time `json:"executed_at"`
+	SourceURL      string    `json:"source_url"`
+	Shell          string    `json:"shell"`
+	Checksum       string    `json:"checksum"`
+	AllowedDomains []string  `json:"allowed_domains,omitempty"`
+	ExecutedAt     time.Time `json:"executed_at"`
 }
 
 type InstalledVersion struct {

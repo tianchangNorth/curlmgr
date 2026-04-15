@@ -3,7 +3,7 @@ package cli
 import (
 	"fmt"
 
-	"curlmgr/internal/core"
+	"github.com/tianchangNorth/curlmgr/internal/core"
 
 	"github.com/spf13/cobra"
 )

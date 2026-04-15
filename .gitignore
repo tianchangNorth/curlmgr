@@ -1,0 +1,15 @@
+# Build artifacts
+/dist/
+/build/
+/tmp/
+/cm-*
+
+# Test and coverage output
+*.test
+*.out
+coverage.*
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"curlmgr/internal/core"
+	"github.com/tianchangNorth/curlmgr/internal/core"
 
 	"github.com/spf13/cobra"
 )
@@ -17,8 +17,8 @@ func Execute() int {
 	}
 
 	root := &cobra.Command{
-		Use:   "cm",
-		Short: "curlmgr command line tool",
+		Use:           "cm",
+		Short:         "curlmgr command line tool",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}

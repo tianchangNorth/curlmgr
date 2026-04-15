@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"curlmgr/internal/core"
+	"github.com/tianchangNorth/curlmgr/internal/core"
 
 	"github.com/spf13/cobra"
 )

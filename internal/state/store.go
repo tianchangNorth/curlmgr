@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"curlmgr/internal/model"
+	"github.com/tianchangNorth/curlmgr/internal/model"
 )
 
 type Store struct {

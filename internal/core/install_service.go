@@ -9,14 +9,14 @@ import (
 	"strings"
 	"time"
 
-	"curlmgr/internal/archive"
-	"curlmgr/internal/download"
-	"curlmgr/internal/fsx"
-	"curlmgr/internal/logging"
-	"curlmgr/internal/model"
-	"curlmgr/internal/platform"
-	"curlmgr/internal/security"
-	"curlmgr/internal/source"
+	"github.com/tianchangNorth/curlmgr/internal/archive"
+	"github.com/tianchangNorth/curlmgr/internal/download"
+	"github.com/tianchangNorth/curlmgr/internal/fsx"
+	"github.com/tianchangNorth/curlmgr/internal/logging"
+	"github.com/tianchangNorth/curlmgr/internal/model"
+	"github.com/tianchangNorth/curlmgr/internal/platform"
+	"github.com/tianchangNorth/curlmgr/internal/security"
+	"github.com/tianchangNorth/curlmgr/internal/source"
 )
 
 type resolvedInstall struct {

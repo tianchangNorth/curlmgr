@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"curlmgr/internal/download"
-	"curlmgr/internal/fsx"
-	"curlmgr/internal/state"
+	"github.com/tianchangNorth/curlmgr/internal/download"
+	"github.com/tianchangNorth/curlmgr/internal/fsx"
+	"github.com/tianchangNorth/curlmgr/internal/state"
 )
 
 func TestInstallUsesManifestChecksum(t *testing.T) {

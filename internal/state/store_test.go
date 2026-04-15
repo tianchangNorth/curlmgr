@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"curlmgr/internal/model"
+	"github.com/tianchangNorth/curlmgr/internal/model"
 )
 
 func TestStorePackagesRoundTrip(t *testing.T) {

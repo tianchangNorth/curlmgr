@@ -64,6 +64,89 @@ curlmgr 适合管理这类工具：
 | `darwin` | `amd64`、`arm64` |
 | `linux` | `amd64`、`arm64` |
 
+## 安装 curlmgr
+
+推荐从 GitHub Releases 下载预编译包。发布包命名格式：
+
+```text
+curlmgr_<version>_<os>_<arch>.tar.gz
+```
+
+例如：
+
+```text
+curlmgr_0.1.0_darwin_arm64.tar.gz
+curlmgr_0.1.0_darwin_amd64.tar.gz
+curlmgr_0.1.0_linux_arm64.tar.gz
+curlmgr_0.1.0_linux_amd64.tar.gz
+checksums.txt
+```
+
+每个压缩包内包含：
+
+```text
+cm
+README.md
+LICENSE
+```
+
+### 使用安装脚本
+
+更推荐先下载脚本再执行，方便你先审阅内容：
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/tianchangNorth/curlmgr/main/install.sh
+sh install.sh
+```
+
+默认会安装 latest release 到：
+
+```text
+~/.local/bin/cm
+```
+
+指定版本：
+
+```bash
+CURLMGR_VERSION=v0.1.0 sh install.sh
+```
+
+指定安装目录：
+
+```bash
+CURLMGR_INSTALL_DIR="$HOME/bin" sh install.sh
+```
+
+安装脚本会下载对应平台的 release 包和 `checksums.txt`，校验 sha256 后再安装 `cm`。
+
+### 手动安装
+
+以 macOS arm64 为例：
+
+```bash
+version="0.1.0"
+asset="curlmgr_${version}_darwin_arm64.tar.gz"
+
+curl -fsSLO "https://github.com/tianchangNorth/curlmgr/releases/download/v${version}/${asset}"
+curl -fsSLO "https://github.com/tianchangNorth/curlmgr/releases/download/v${version}/checksums.txt"
+grep "  ${asset}$" checksums.txt
+shasum -a 256 "${asset}"
+tar -xzf "${asset}"
+install -m 0755 "curlmgr_${version}_darwin_arm64/cm" "$HOME/.local/bin/cm"
+```
+
+Linux 用户可把 `darwin_arm64` 替换为 `linux_amd64` 或 `linux_arm64`，并使用 `sha256sum` 校验。
+
+### 使用 go install
+
+如果你已经有 Go 环境，也可以从源码安装：
+
+```bash
+go install github.com/tianchangNorth/curlmgr/cmd/cm@latest
+```
+
+这种方式适合开发者；普通用户更推荐使用 GitHub Releases 的预编译包。
+
 ## 构建
 
 ```bash
@@ -600,6 +683,21 @@ GOCACHE=/tmp/curlmgr-gocache go build -o /tmp/curlmgr-cm ./cmd/cm
 ```bash
 GOCACHE=/tmp/curlmgr-gocache go test -cover ./...
 ```
+
+发布新版本：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+推送 `v*` tag 后，GitHub Actions 会自动构建以下 release assets：
+
+- `curlmgr_<version>_darwin_amd64.tar.gz`
+- `curlmgr_<version>_darwin_arm64.tar.gz`
+- `curlmgr_<version>_linux_amd64.tar.gz`
+- `curlmgr_<version>_linux_arm64.tar.gz`
+- `checksums.txt`
 
 当前模块拆分：
 

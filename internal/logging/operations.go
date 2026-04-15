@@ -3,8 +3,8 @@ package logging
 import (
 	"time"
 
-	"curlmgr/internal/model"
-	"curlmgr/internal/state"
+	"github.com/tianchangNorth/curlmgr/internal/model"
+	"github.com/tianchangNorth/curlmgr/internal/state"
 )
 
 func RecordOperation(store state.Store, action, pkg, version, source, status, message string) {

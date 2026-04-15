@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"curlmgr/internal/cli"
+	"github.com/tianchangNorth/curlmgr/internal/cli"
 )
 
 func main() {

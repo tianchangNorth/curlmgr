@@ -1,8 +1,8 @@
 package core
 
 import (
-	"curlmgr/internal/fsx"
-	"curlmgr/internal/state"
+	"github.com/tianchangNorth/curlmgr/internal/fsx"
+	"github.com/tianchangNorth/curlmgr/internal/state"
 )
 
 type Service struct {

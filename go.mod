@@ -1,4 +1,4 @@
-module curlmgr
+module github.com/tianchangNorth/curlmgr
 
 go 1.22
 
